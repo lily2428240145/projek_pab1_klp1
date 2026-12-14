@@ -13,7 +13,7 @@ List<Food> foodList = [
     history:
     'Rendang merupakan hidangan tradisional Minangkabau yang memiliki nilai budaya dan sering disajikan dalam acara adat.',
     category: 'Main Course',
-    imageAsset: 'assets/images/rendang.jpg',
+    imageAsset: 'assets/images/Rendang.jpg',
   ),
   Food(
     name: 'Gudeg',
@@ -25,7 +25,7 @@ List<Food> foodList = [
     history:
     'Gudeg telah lama menjadi bagian dari identitas kuliner Yogyakarta dan berkembang sebagai makanan tradisional masyarakat setempat.',
     category: 'Main Course',
-    imageAsset: 'assets/images/gudeg.jpg',
+    imageAsset: 'assets/images/Gudeg.jpg',
   ),
   Food(
     name: 'Pempek',
@@ -37,7 +37,7 @@ List<Food> foodList = [
     history:
     'Pempek merupakan kuliner khas Palembang yang berkembang dalam tradisi masyarakat Sumatera Selatan.',
     category: 'Snacks',
-    imageAsset: 'assets/images/pempek.jpg',
+    imageAsset: 'assets/images/Pempek.jpg',
   ),
   Food(
     name: 'Kerak Telor',
@@ -50,7 +50,7 @@ List<Food> foodList = [
     history:
     'Kerak telor dikenal sebagai salah satu makanan tradisional Betawi yang sering dijumpai dalam acara kebudayaan Jakarta.',
     category: 'Snacks',
-    imageAsset: 'assets/images/kerak_telor.jpg',
+    imageAsset: 'assets/images/Kerak_Telor.jpg',
   ),
   Food(
     name: 'Rawon',
@@ -61,6 +61,6 @@ List<Food> foodList = [
     history:
     'Rawon merupakan hidangan tradisional Jawa Timur yang telah lama dikenal dalam kuliner masyarakat setempat.',
     category: 'Main Course',
-    imageAsset: 'assets/images/rawon.jpg',
+    imageAsset: 'assets/images/Rawon.jpg',
   ),
 ];

@@ -74,11 +74,6 @@ class HomeScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.favorite,
-                      color: Colors.pinkAccent,
-                      size: 25,
-                    ),
                   ],
                 ),
 
@@ -103,7 +98,7 @@ class HomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Hello, Food Explorer! ✨',
+                        'Halo, Pecinta Kuliner!!',
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -112,8 +107,8 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       const Text(
-                        'Discover legendary Indonesian foods '
-                            'and explore the stories behind every bite.',
+                        'Kenali beragam kuliner legendaris Indonesia '
+                            'dan telusuri cerita serta sejarah di balik setiap hidangan.',
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.6,
@@ -332,8 +327,8 @@ class HomeScreen extends StatelessWidget {
                       SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Every food has a story. '
-                              'Find your next favorite bite!',
+                          'Setiap hidangan menyimpan cerita. '
+                              'Temukan cita rasa favoritmu dalam petualangan ini!',
                           style: TextStyle(
                             color: darkPurple,
                             fontWeight: FontWeight.w600,

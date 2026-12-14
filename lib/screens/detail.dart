@@ -1,12 +1,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/food.dart';
 import '../providers/fav_prov.dart';
 import '../providers/wishlist_provider.dart';
 
-class DetailScreen extends StatelessWidget {
+class DetailScreen extends StatefulWidget {
   final Food food;
 
   const DetailScreen({
@@ -14,9 +15,112 @@ class DetailScreen extends StatelessWidget {
     required this.food,
   });
 
+  @override
+  State<DetailScreen> createState() => _DetailScreenState();
+}
+
+class _DetailScreenState extends State<DetailScreen> {
   static const Color purple = Color(0xFF9875B9);
   static const Color darkPurple = Color(0xFF654A7E);
   static const Color background = Color(0xFFFFF8FC);
+
+  final TextEditingController _noteController = TextEditingController();
+
+  bool _isLoadingNote = true;
+  bool _isSavingNote = false;
+  bool _isAddingNote = false;
+
+  String _savedNote = '';
+
+  String get _noteKey => 'food_note_${widget.food.name}';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNote();
+  }
+
+  Future<void> _loadNote() async {
+    final prefs = await SharedPreferences.getInstance();
+    final note = prefs.getString(_noteKey) ?? '';
+
+    if (!mounted) return;
+
+    setState(() {
+      _savedNote = note;
+      _isLoadingNote = false;
+    });
+  }
+
+  void _startAddingNote() {
+    setState(() {
+      _noteController.clear();
+      _isAddingNote = true;
+    });
+  }
+
+  void _editNote() {
+    setState(() {
+      _noteController.text = _savedNote;
+      _isAddingNote = true;
+    });
+  }
+
+  Future<void> _saveNote() async {
+    final note = _noteController.text.trim();
+
+    if (note.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Catatan tidak boleh kosong.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isSavingNote = true;
+    });
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_noteKey, note);
+
+    if (!mounted) return;
+
+    setState(() {
+      _savedNote = note;
+      _isAddingNote = false;
+      _isSavingNote = false;
+      _noteController.clear();
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Catatan berhasil disimpan!'),
+        backgroundColor: darkPurple,
+      ),
+    );
+  }
+
+  Future<void> _deleteNote() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_noteKey);
+
+    if (!mounted) return;
+
+    setState(() {
+      _savedNote = '';
+      _isAddingNote = false;
+      _noteController.clear();
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Catatan berhasil dihapus.'),
+        backgroundColor: darkPurple,
+      ),
+    );
+  }
 
   Widget buildInfo(String title, String content, IconData icon) {
     return Container(
@@ -65,12 +169,241 @@ class DetailScreen extends StatelessWidget {
     );
   }
 
+  Widget buildPersonalNote() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: purple.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.edit_note, color: purple, size: 25),
+              SizedBox(width: 8),
+              Text(
+                'Catatan Pribadi',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: darkPurple,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Tuliskan pengalaman, pendapat, atau hal menarik tentang makanan ini.',
+            style: TextStyle(
+              fontSize: 13,
+              color: Colors.black54,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 15),
+
+          if (_isLoadingNote)
+            const Center(
+              child: CircularProgressIndicator(),
+            )
+          else if (_isAddingNote) ...[
+            TextField(
+              controller: _noteController,
+              maxLines: 4,
+              maxLength: 300,
+              decoration: InputDecoration(
+                hintText: 'Contoh: Saya suka makanan ini karena...',
+                filled: true,
+                fillColor: background,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: Color(0xFFE5D5EF),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: purple,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: _isSavingNote ? null : _saveNote,
+                    icon: _isSavingNote
+                        ? const SizedBox(
+                      width: 17,
+                      height: 17,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                        : const Icon(Icons.save),
+                    label: Text(
+                      _isSavingNote ? 'Menyimpan...' : 'Simpan',
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: purple,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: _isSavingNote
+                      ? null
+                      : () {
+                    setState(() {
+                      _isAddingNote = false;
+                      _noteController.clear();
+                    });
+                  },
+                  child: const Text(
+                    'Batal',
+                    style: TextStyle(color: darkPurple),
+                  ),
+                ),
+              ],
+            ),
+          ] else if (_savedNote.isNotEmpty) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: const Color(0xFFE5D5EF),
+                ),
+              ),
+              child: Text(
+                _savedNote,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.6,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _editNote,
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: purple,
+                      side: const BorderSide(color: purple),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _deleteNote,
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Hapus'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.redAccent,
+                      side: const BorderSide(color: Colors.redAccent),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ] else ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: const Color(0xFFE5D5EF),
+                ),
+              ),
+              child: const Column(
+                children: [
+                  Icon(
+                    Icons.note_add_outlined,
+                    color: purple,
+                    size: 35,
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Belum ada catatan pribadi.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _startAddingNote,
+                icon: const Icon(Icons.add),
+                label: const Text('Tambah Catatan'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: purple,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer2<FavoriteProvider, WishlistProvider>(
       builder: (context, favoriteProvider, wishlistProvider, child) {
-        final bool isFavorite = favoriteProvider.isFavorite(food);
-        final bool isInWishlist = wishlistProvider.isInWishlist(food);
+        final bool isFavorite =
+        favoriteProvider.isFavorite(widget.food);
+        final bool isInWishlist =
+        wishlistProvider.isInWishlist(widget.food);
 
         return Scaffold(
           backgroundColor: background,
@@ -84,7 +417,7 @@ class DetailScreen extends StatelessWidget {
                 actions: [
                   IconButton(
                     onPressed: () {
-                      favoriteProvider.toggleFavorite(food);
+                      favoriteProvider.toggleFavorite(widget.food);
                     },
                     icon: Icon(
                       isFavorite
@@ -99,7 +432,7 @@ class DetailScreen extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () {
-                      wishlistProvider.toggleWishlist(food);
+                      wishlistProvider.toggleWishlist(widget.food);
                     },
                     icon: Icon(
                       isInWishlist
@@ -115,7 +448,7 @@ class DetailScreen extends StatelessWidget {
                 ],
                 flexibleSpace: FlexibleSpaceBar(
                   background: Image.asset(
-                    food.imageAsset,
+                    widget.food.imageAsset,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
@@ -130,7 +463,6 @@ class DetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
@@ -147,27 +479,23 @@ class DetailScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          food.category,
+                          widget.food.category,
                           style: const TextStyle(
                             color: darkPurple,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 18),
-
                       Text(
-                        food.name,
+                        widget.food.name,
                         style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
                           color: darkPurple,
                         ),
                       ),
-
                       const SizedBox(height: 8),
-
                       Row(
                         children: [
                           const Icon(
@@ -177,7 +505,7 @@ class DetailScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            food.origin,
+                            widget.food.origin,
                             style: const TextStyle(
                               fontSize: 15,
                               color: Colors.black54,
@@ -185,34 +513,28 @@ class DetailScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 22),
-
                       buildInfo(
                         'Deskripsi',
-                        food.description,
+                        widget.food.description,
                         Icons.info_outline,
                       ),
-
                       buildInfo(
                         'Bahan Utama',
-                        food.ingredients,
+                        widget.food.ingredients,
                         Icons.restaurant_menu,
                       ),
-
                       buildInfo(
                         'Cita Rasa',
-                        food.taste,
+                        widget.food.taste,
                         Icons.favorite_outline,
                       ),
-
                       buildInfo(
                         'Sejarah Makanan',
-                        food.history,
+                        widget.food.history,
                         Icons.auto_stories,
                       ),
-
-                      const SizedBox(height: 20),
+                      buildPersonalNote(),
                     ],
                   ),
                 ),
